@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoByte X — Digital Sustainability Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+            <path d="M16 3C9.5 3 4 8.4 4 15.2c0 6.1 4.4 11.4 10.6 13.3 1.2.4 2.4-.5 2.4-1.8v-4.2c0-2.6 1.5-5 3.9-6.1 2.7-1.2 5.4-3.7 6.8-7.4.5-1.3-.4-2.8-1.8-3.1C22.8 3.9 19.5 3 16 3Z" fill="url(#ecoGrad)" />
+            <path d="M10.5 18.5c3.5-3.2 7.2-5 11.5-5.5" stroke="#0b0f12" stroke-width="2" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="ecoGrad" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#34d399"/>
+                <stop offset="1" stop-color="#059669"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">EcoByte <span class="accent">X</span></div>
+          <div class="brand-sub">Prototype v1.0</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="overview">
+          <span class="nav-icon">&#9673;</span>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="scanner">
+          <span class="nav-icon">&#9881;</span>
+          <span>Smart Scanner</span>
+        </button>
+        <button class="nav-item" data-view="duplicates">
+          <span class="nav-icon">&#10697;</span>
+          <span>Duplicate Finder</span>
+        </button>
+        <button class="nav-item" data-view="intelligence">
+          <span class="nav-icon">&#9776;</span>
+          <span>File Intelligence</span>
+        </button>
+        <button class="nav-item" data-view="optimizer">
+          <span class="nav-icon">&#9889;</span>
+          <span>Storage Optimizer</span>
+        </button>
+        <button class="nav-item" data-view="eco-impact">
+          <span class="nav-icon">&#9752;</span>
+          <span>Eco Impact</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon">&#9874;</span>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="safety-pill">
+          <span class="dot-live"></span>
+          Read-Only Safe Mode
+        </div>
+        <p class="sidebar-note">
+          College Prototype. Never modifies or deletes user files.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrap">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="Toggle Menu">&#9776;</button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Overview</h1>
+            <p class="tagline">Detect. Understand. Optimize. Prevent. Sustain.</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div id="dataSourceBadge" class="source-badge" title="Current active dataset">
+            Source: Sample Demo
+          </div>
+          <label class="btn btn-primary file-upload-btn" for="csvFileInput">
+            <span>Import C CSV</span>
+          </label>
+          <input id="csvFileInput" type="file" accept=".csv,text/csv" hidden />
+          <button id="btnLoadSample" class="btn btn-ghost" title="Load sample demonstration data">
+            Sample Data
+          </button>
+          <button id="btnDownloadReport" class="btn btn-outline" title="Download digital sustainability audit report">
+            Export Report
+          </button>
+        </div>
+      </header>
+
+      <!-- Prototype Transparency Banner -->
+      <div class="prototype-banner" role="note">
+        <div>
+          <strong>Prototype Mode:</strong>
+          <span class="badge-real">Real</span> C-engine CSV import, rule-based file classification, exact duplicate grouping &amp; deduplicated recovery math.
+          <span class="badge-demo">Illustrative</span> Green Score &amp; assumption-based Eco Impact estimates.
+        </div>
+        <button id="btnResetDemo" class="link-btn">Reset to Sample Data</button>
+      </div>
+
+      <!-- Content Views -->
+      <main class="content">
+
+        <!-- 1. OVERVIEW -->
+        <section id="view-overview" class="view active">
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-label">Total Files Scanned</div>
+              <div id="kpiTotalFiles" class="kpi-value">0</div>
+              <div id="kpiTotalFilesSub" class="kpi-sub">Across loaded scan CSV</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Total Storage Scanned</div>
+              <div id="kpiTotalStorage" class="kpi-value">0 B</div>
+              <div class="kpi-sub">Logical file size sum</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Duplicate Files Found</div>
+              <div id="kpiDuplicates" class="kpi-value">0</div>
+              <div id="kpiDuplicatesSub" class="kpi-sub">0 duplicate groups</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Large Files Found</div>
+              <div id="kpiLargeFiles" class="kpi-value">0</div>
+              <div id="kpiLargeFilesSub" class="kpi-sub">&ge; 500 MB threshold</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Inactive Candidates</div>
+              <div id="kpiInactive" class="kpi-value">0</div>
+              <div id="kpiInactiveSub" class="kpi-sub">&ge; 180 days untouched</div>
+            </article>
+            <article class="kpi-card kpi-highlight">
+              <div class="kpi-label">Potential Storage Recovery</div>
+              <div id="kpiRecovery" class="kpi-value accent">0 B</div>
+              <div id="kpiRecoverySub" class="kpi-sub">Deduplicated estimate</div>
+            </article>
+          </div>
+
+          <div class="overview-split">
+            <!-- Green Score Card -->
+            <article class="card green-score-card">
+              <div class="card-header">
+                <div>
+                  <h2>Green Score</h2>
+                  <span class="pill-demo">Illustrative Metric</span>
+                </div>
+                <span id="greenScoreGrade" class="grade-pill">--</span>
+              </div>
+              <div class="score-ring-wrap">
+                <div class="score-circle">
+                  <svg viewBox="0 0 120 120" class="score-svg">
+                    <circle cx="60" cy="60" r="50" class="score-track"></circle>
+                    <circle id="scoreArc" cx="60" cy="60" r="50" class="score-progress"></circle>
+                  </svg>
+                  <div class="score-center">
+                    <span id="greenScoreVal" class="score-number">0</span>
+                    <span class="score-max">/ 100</span>
+                  </div>
+                </div>
+                <div class="score-explain">
+                  <p id="greenScoreText">
+                    Calculated from the ratio of recoverable waste (redundant duplicates, temporary files, and inactive candidates) to total scanned storage.
+                  </p>
+                  <div class="score-formula">
+                    Formula (prototype): <code>100 - min(85, recovery_ratio &times; 100)</code>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Recent Scan Summary Card -->
+            <article class="card">
+              <div class="card-header">
+                <h2>Recent Scan Summary</h2>
+                <span id="summaryStatusPill" class="pill-real">Ready</span>
+              </div>
+              <div id="recentScanSummary" class="summary-list"></div>
+            </article>
+          </div>
+
+          <div class="charts-grid">
+            <article class="card chart-card">
+              <div class="card-header">
+                <h2>File Category Distribution</h2>
+                <span class="muted-text">Files may appear in multiple categories</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="categoryChart"></canvas>
+                <div id="categoryChartFallback" class="chart-fallback hidden"></div>
+              </div>
+            </article>
+
+            <article class="card chart-card">
+              <div class="card-header">
+                <h2>Storage Usage &amp; Recovery Breakdown</h2>
+                <span class="muted-text">MB across waste classifications</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="storageChart"></canvas>
+                <div id="storageChartFallback" class="chart-fallback hidden"></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 2. SMART SCANNER -->
+        <section id="view-scanner" class="view">
+          <div class="two-col">
+            <article class="card">
+              <div class="card-header">
+                <h2>C Engine CSV Import</h2>
+                <span class="pill-real">Actual C-Engine Integration</span>
+              </div>
+              <p class="card-desc">
+                Because web browsers cannot directly scan local Windows drives recursively for security reasons, EcoByte X uses a lightweight native C scanner (<code>ecobyte.exe</code>) and imports its CSV output here.
+              </p>
+
+              <div id="dropZone" class="drop-zone" tabindex="0">
+                <div class="drop-icon">&#128194;</div>
+                <p><strong>Drag &amp; drop</strong> your <code>scan_results.csv</code> here</p>
+                <p class="muted-text">or click below to select a CSV file exported by <code>ecobyte.exe</code></p>
+                <label class="btn btn-primary" for="csvFileInput">Choose CSV File</label>
+              </div>
+
+              <div id="importStatusBox" class="status-box">
+                Active dataset: <strong>Sample Demonstration Data</strong> (20 files).
+              </div>
+
+              <div class="button-row">
+                <button id="btnScannerLoadSample" class="btn btn-ghost">Load Sample Data</button>
+                <button id="btnScannerDownload" class="btn btn-outline">Download Audit Report</button>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>Run the C Scanner Locally (Windows)</h2>
+                <span class="pill-real">Read-Only CLI</span>
+              </div>
+              <p class="card-desc">
+                Compile once with MinGW GCC and run against any chosen directory. Thresholds below mirror your current Settings tab.
+              </p>
+
+              <div class="form-grid">
+                <label class="field">
+                  <span>Target Directory Path</span>
+                  <input id="cliTargetDir" type="text" value="C:\Users\Student\Documents" />
+                </label>
+                <label class="field">
+                  <span>Output CSV Filename</span>
+                  <input id="cliCsvOut" type="text" value="scan_results.csv" />
+                </label>
+              </div>
+
+              <div class="code-panel">
+                <div class="code-head">
+                  <span>1. Compile C Scanner</span>
+                </div>
+                <pre id="compileCmdText">gcc -O2 -Wall -Wextra ecobyte.c -o ecobyte.exe</pre>
+              </div>
+
+              <div class="code-panel">
+                <div class="code-head">
+                  <span>2. Run Recursive Scan</span>
+                  <button id="btnCopyCli" class="copy-btn">Copy</button>
+                </div>
+                <pre id="runCmdText">ecobyte.exe -d "C:\Users\Student\Documents" -l 500 -i 180 -o scan_results.csv -t scan_report.txt</pre>
+              </div>
+
+              <div class="safety-box">
+                <strong>Safety Guarantee:</strong> <code>ecobyte.c</code> opens files with read-only permissions, skips Windows reparse points/junctions to prevent loops, and handles inaccessible directories safely without crashing.
+              </div>
+            </article>
+          </div>
+
+          <article class="card mt-20">
+            <div class="card-header">
+              <h2>Five-Stage Pipeline Overview</h2>
+            </div>
+            <div class="pipeline-steps">
+              <div class="pipe-step">
+                <span class="pipe-num">1</span>
+                <h3>Detect</h3>
+                <p>Recursively inspects filenames, extensions, sizes, dates, hashes &amp; byte equality.</p>
+              </div>
+              <div class="pipe-step">
+                <span class="pipe-num">2</span>
+                <h3>Classify</h3>
+                <p>Tags files into Duplicate, Large, Inactive, Temporary, or Normal with clear reasons.</p>
+              </div>
+              <div class="pipe-step">
+                <span class="pipe-num">3</span>
+                <h3>Recommend</h3>
+                <p>Maps classifications to safe, non-destructive review/archive actions.</p>
+              </div>
+              <div class="pipe-step">
+                <span class="pipe-num">4</span>
+                <h3>Optimize</h3>
+                <p>Estimates potential storage recovery without double-counting overlapping tags.</p>
+              </div>
+              <div class="pipe-step">
+                <span class="pipe-num">5</span>
+                <h3>Sustain</h3>
+                <p>Visualizes insights and explains data-centre energy relationships transparently.</p>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- 3. DUPLICATE FINDER -->
+        <section id="view-duplicates" class="view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Duplicate Finder</h2>
+                <p class="card-desc">
+                  Detected via 3-step verification: identical byte size &rarr; 64-bit FNV-1a content hash &rarr; exact byte-by-byte comparison. Same-name files with different contents are never flagged.
+                </p>
+              </div>
+              <div class="dup-summary-pills">
+                <span id="dupGroupCountPill" class="pill-real">0 Groups</span>
+                <span id="dupRecoverablePill" class="pill-emerald">0 B Recoverable</span>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <input id="dupSearchInput" type="search" class="search-input" placeholder="Search duplicate filename, path, or group ID (e.g. DUP-001)..." />
+            </div>
+
+            <div id="duplicateGroupsContainer" class="dup-groups-list"></div>
+          </div>
+        </section>
+
+        <!-- 4. FILE INTELLIGENCE -->
+        <section id="view-intelligence" class="view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>File Intelligence &amp; Classifier</h2>
+                <p class="card-desc">
+                  Every file displays its classification categories, exact reason, and safe rule-based recommendation. A file may belong to multiple categories.
+                </p>
+              </div>
+              <span id="filteredCountBadge" class="pill-real">0 files</span>
+            </div>
+
+            <div class="controls-toolbar">
+              <div id="categoryFilterPills" class="pill-group" role="group" aria-label="Filter by category">
+                <button class="filter-pill active" data-cat="All">All</button>
+                <button class="filter-pill" data-cat="Duplicate Candidate">Duplicate</button>
+                <button class="filter-pill" data-cat="Large File">Large</button>
+                <button class="filter-pill" data-cat="Inactive Candidate">Inactive</button>
+                <button class="filter-pill" data-cat="Temporary File">Temporary</button>
+                <button class="filter-pill" data-cat="Normal">Normal</button>
+              </div>
+
+              <div class="toolbar-right">
+                <input id="fileSearchInput" type="search" class="search-input" placeholder="Search filename, extension, or path..." />
+                <select id="fileSortSelect" class="select-input" aria-label="Sort files">
+                  <option value="size_desc">Sort: Size (Largest)</option>
+                  <option value="size_asc">Sort: Size (Smallest)</option>
+                  <option value="days_desc">Sort: Most Inactive</option>
+                  <option value="name_asc">Sort: Name (A-Z)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>File</th>
+                    <th>Size</th>
+                    <th>Modified / Age</th>
+                    <th>Categories</th>
+                    <th>Reason</th>
+                    <th>Recommendation</th>
+                    <th>Inspect</th>
+                  </tr>
+                </thead>
+                <tbody id="fileTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. STORAGE OPTIMIZER -->
+        <section id="view-optimizer" class="view">
+          <div class="kpi-grid optimizer-kpis">
+            <article class="kpi-card">
+              <div class="kpi-label">Total Scanned Storage</div>
+              <div id="optTotalStorage" class="kpi-value">0 B</div>
+              <div class="kpi-sub">100% of scanned files</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Duplicate Candidates</div>
+              <div id="optDupStorage" class="kpi-value">0 B</div>
+              <div class="kpi-sub">Redundant copies only (keeps 1 original)</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Large Files (&ge; threshold)</div>
+              <div id="optLargeStorage" class="kpi-value">0 B</div>
+              <div class="kpi-sub">Review storage usage (not auto-waste)</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Inactive Candidates</div>
+              <div id="optInactiveStorage" class="kpi-value">0 B</div>
+              <div class="kpi-sub">Archive candidates (may still be vital)</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Temporary Files</div>
+              <div id="optTempStorage" class="kpi-value">0 B</div>
+              <div class="kpi-sub">Review before cleanup</div>
+            </article>
+            <article class="kpi-card kpi-highlight">
+              <div class="kpi-label">Potential Recovery (Deduplicated)</div>
+              <div id="optRecoveryStorage" class="kpi-value accent">0 B</div>
+              <div id="optOverlapNote" class="kpi-sub">0 B double-counting avoided</div>
+            </article>
+          </div>
+
+          <div class="two-col mt-20">
+            <article class="card">
+              <div class="card-header">
+                <h2>Why Potential Recovery Avoids Double-Counting</h2>
+                <span class="pill-real">Exact Set Union</span>
+              </div>
+              <p class="card-desc">
+                A single file can be a <strong>Duplicate Copy</strong>, <strong>Inactive</strong>, and <strong>Large</strong> at the same time. Simply adding category totals together would exaggerate recoverable space. EcoByte X counts each file's bytes <strong>at most once</strong>.
+              </p>
+              <div id="dedupBreakdownBox" class="dedup-box"></div>
+              <div class="safety-box">
+                <strong>Important Disclaimer:</strong> Potential storage recovery is an <em>estimate</em>, not an automatic deletion plan. Inactive or large files (such as thesis drafts, datasets, or lecture recordings) may still be important and should always be reviewed by the user.
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>Interactive Recovery Estimator</h2>
+                <span class="pill-demo">What-If Simulator</span>
+              </div>
+              <p class="card-desc">
+                Select which candidate categories you plan to review/archive to see the deduplicated storage recovery estimate:
+              </p>
+              <div class="sim-toggles">
+                <label class="toggle-row">
+                  <input id="simIncludeDup" type="checkbox" checked />
+                  <span>Include Redundant Duplicate Copies</span>
+                </label>
+                <label class="toggle-row">
+                  <input id="simIncludeTemp" type="checkbox" checked />
+                  <span>Include Temporary Files</span>
+                </label>
+                <label class="toggle-row">
+                  <input id="simIncludeInactive" type="checkbox" checked />
+                  <span>Include Inactive Candidates</span>
+                </label>
+                <label class="toggle-row">
+                  <input id="simIncludeLarge" type="checkbox" />
+                  <span>Also Include Active Large Files (Optional Review)</span>
+                </label>
+              </div>
+              <div class="sim-result">
+                <div>
+                  <div class="kpi-label">Simulated Recoverable Space</div>
+                  <div id="simRecoveredValue" class="kpi-value accent">0 B</div>
+                </div>
+                <div class="sim-bar-wrap">
+                  <div id="simRecoveredPercent" class="sim-percent">0% of total scanned storage</div>
+                  <div class="progress-track">
+                    <div id="simProgressBar" class="progress-fill" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card mt-20">
+            <div class="card-header">
+              <h2>Top Storage Recovery Candidates</h2>
+              <span class="muted-text">Sorted by file size</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Filename</th>
+                    <th>Size</th>
+                    <th>Categories</th>
+                    <th>Recommended Action</th>
+                    <th>Inspect</th>
+                  </tr>
+                </thead>
+                <tbody id="optimizerTopBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- 6. ECO IMPACT -->
+        <section id="view-eco-impact" class="view">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Digital Storage &amp; Environmental Impact</h2>
+                <p class="card-desc">
+                  Educational overview of how digital data connects to physical infrastructure and resource consumption.
+                </p>
+              </div>
+              <span class="pill-demo">Educational &amp; Assumption-Driven</span>
+            </div>
+
+            <div class="impact-chain">
+              <div class="chain-node">
+                <div class="chain-title">1. Digital Storage</div>
+                <p>Redundant backups, unused archives, and bloated media accumulate across local drives and cloud sync folders.</p>
+              </div>
+              <div class="chain-arrow">&rarr;</div>
+              <div class="chain-node">
+                <div class="chain-title">2. Data Centres &amp; Drives</div>
+                <p>Storing and replicating data requires physical SSD/HDD arrays, network switches, and backup servers.</p>
+              </div>
+              <div class="chain-arrow">&rarr;</div>
+              <div class="chain-node">
+                <div class="chain-title">3. Electricity &amp; Cooling</div>
+                <p>Servers draw continuous electrical power and generate heat, requiring HVAC or evaporative cooling systems.</p>
+              </div>
+              <div class="chain-arrow">&rarr;</div>
+              <div class="chain-node">
+                <div class="chain-title">4. Environmental Footprint</div>
+                <p>Power grids emit carbon based on energy mix, while cooling systems and chip manufacturing consume water and raw materials.</p>
+              </div>
+            </div>
+          </article>
+
+          <div class="two-col mt-20">
+            <article class="card chart-card">
+              <div class="card-header">
+                <h2>Storage Footprint Visualization</h2>
+                <span class="muted-text">Current vs Optimized Retained Storage</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="ecoFootprintChart"></canvas>
+                <div id="ecoChartFallback" class="chart-fallback hidden"></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>Assumption-Based Impact Estimator</h2>
+                <span class="pill-demo">Illustrative Only</span>
+              </div>
+              <p class="card-desc">
+                EcoByte X does <strong>not</strong> invent universal CO<sub>2</sub> or water constants. Estimates below appear <strong>only when you supply explicit assumptions</strong> for your scenario (e.g., cloud backup storage).
+              </p>
+
+              <div class="form-grid">
+                <label class="field">
+                  <span>Storage Power Intensity (kWh / GB-year)</span>
+                  <input id="ecoKwhPerGb" type="number" min="0" step="0.01" placeholder="Enter value (e.g. 0.50)" />
+                </label>
+                <label class="field">
+                  <span>Grid Emission Factor (kg CO<sub>2</sub>e / kWh)</span>
+                  <input id="ecoCo2PerKwh" type="number" min="0" step="0.01" placeholder="Enter value (e.g. 0.40)" />
+                </label>
+                <label class="field">
+                  <span>Cooling Water Factor (Liters / kWh)</span>
+                  <input id="ecoWaterPerKwh" type="number" min="0" step="0.1" placeholder="Enter value (e.g. 1.8)" />
+                </label>
+                <label class="field">
+                  <span>Redundant Cloud Copies Factor</span>
+                  <input id="ecoReplication" type="number" min="1" step="1" value="1" />
+                </label>
+              </div>
+
+              <div class="button-row">
+                <button id="btnLoadEcoPreset" class="btn btn-ghost">Fill Example Assumptions</button>
+                <button id="btnClearEcoInputs" class="btn btn-outline">Clear Assumptions</button>
+              </div>
+
+              <div id="ecoEstimateOutput" class="eco-output-box"></div>
+            </article>
+          </div>
+
+          <div class="disclaimer-card mt-20">
+            <h3>Important Scientific &amp; Engineering Disclaimer</h3>
+            <p>
+              <strong>Deleting a local file on a personal computer does NOT automatically reduce data-centre energy use.</strong>
+              Local SSDs/HDDs consume almost the same idle power regardless of whether blocks hold user data or free space. Measurable energy savings occur primarily when waste reduction prevents unnecessary cloud replication, delays purchasing extra drives, or allows shared server capacity to scale down over time.
+            </p>
+          </div>
+        </section>
+
+        <!-- 7. SETTINGS -->
+        <section id="view-settings" class="view">
+          <div class="two-col">
+            <article class="card">
+              <div class="card-header">
+                <h2>Classification Thresholds</h2>
+                <span class="pill-real">Live Re-Classification</span>
+              </div>
+              <p class="card-desc">
+                Adjust the rules used by the dashboard's classifier and reflected in the Smart Scanner CLI command generator.
+              </p>
+
+              <div class="form-grid">
+                <label class="field">
+                  <span>Large File Threshold (MB)</span>
+                  <input id="settingLargeMb" type="number" min="1" step="10" value="500" />
+                </label>
+                <label class="field">
+                  <span>Inactive Candidate Threshold (Days)</span>
+                  <input id="settingInactiveDays" type="number" min="1" step="1" value="180" />
+                </label>
+              </div>
+
+              <div class="button-row">
+                <button id="btnApplySettings" class="btn btn-primary">Apply Thresholds</button>
+                <button id="btnResetSettings" class="btn btn-ghost">Restore Defaults (500 MB / 180 Days)</button>
+              </div>
+
+              <div id="settingsFeedback" class="status-box">
+                Using defaults: Large &ge; 500 MB, Inactive &ge; 180 days.
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>Prototype Scope &amp; Limitations</h2>
+              </div>
+              <ul class="clean-list">
+                <li><strong>Implemented:</strong> Native Windows C scanner, size+FNV-1a+byte-compare duplicate finder, multi-category rule classifier, deduplicated storage recovery, CSV/TXT export, live CSV import, Chart.js analytics, audit report download.</li>
+                <li><strong>Read-Only Safety:</strong> Neither the C engine nor the web dashboard deletes, moves, or edits any user file.</li>
+                <li><strong>Browser Sandbox Limit:</strong> Browsers cannot recursively read arbitrary local disk paths or compute disk-wide byte hashes directly; run <code>ecobyte.exe</code> first and import its CSV.</li>
+                <li><strong>Green Score &amp; Eco Impact:</strong> Illustrative indicators designed for educational demonstration; environmental figures require explicit user-entered assumptions.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- File Details Modal -->
+  <div id="fileModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalFileTitle" hidden>
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalFileTitle">File Details</h2>
+          <p id="modalFilePath" class="muted-text mono-break"></p>
+        </div>
+        <button id="modalCloseBtn" class="icon-btn" aria-label="Close details">&times;</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <span class="muted-text">Safe Mode: Inspect only — no automated deletion performed.</span>
+        <button id="modalDoneBtn" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
